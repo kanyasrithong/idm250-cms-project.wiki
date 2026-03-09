@@ -9,10 +9,33 @@ https://digmstudents.westphal.drexel.edu/~ks4264/idm250-cms-project/api/skus.php
 
 ## Authentication
 All requests require an API key passed in the request header.
+Requests without a valid API key will return a 401 Unauthorized response.
 
 | Header     | Required | Description              |
 |------------|----------|--------------------------|
-| X-API-KEY  | Yes      | API key for authentication |
+| X-API-KEY  | Yes      | API key for authentication. Value: `mkmwms` |
+
+---
+
+## Response Format
+
+All successful responses follow this format:
+
+```json
+{
+  "success": true,
+  "data": {...}
+}
+```
+
+Errors follow this format:
+
+```json
+{
+  "error": "Error message",
+  "message": "Additional details"
+}
+```
 
 ---
 
@@ -27,7 +50,7 @@ $api_url = 'https://digmstudents.westphal.drexel.edu/~ks4264/idm250-cms-project/
 $options = [
     'http' => [
         'method' => 'GET',
-        'header' => "X-API-KEY: your-api-key\r\n" .
+        'header' => "X-API-KEY: mkmwms\r\n" .
                     "Content-Type: application/json\r\n"
     ]
 ];
@@ -38,6 +61,7 @@ $result   = json_decode($response, true);
 ```
 
 ### Response (201 Created)
+Returns a list of all SKU records in the system.
 ```json
 {
   "success": true,
@@ -83,6 +107,8 @@ $result   = json_decode($response, true);
 ```
 
 ## GET /api/skus.php/{id}
+The SKU ID is appended to the endpoint path.
+Example: https://digmstudents.westphal.drexel.edu/~ks4264/idm250-cms-project/api/skus.php/1
 ### Get Single SKU
 Retrieves one SKU by its ID.
 ```php
@@ -112,8 +138,10 @@ $response = file_get_contents(
 }
 ```
 
-### Error Response (404)
+### Error Response (404 Not Found)
+```json
 {
   "error": "Product not found",
-  "message": "Number of available SKUs: 3"
+  "message": "Number of available SKUs: {count}"
 }
+```
