@@ -65,6 +65,24 @@ Each object inside `items` must contain:
 | quantity_shipped | integer | Quantity contained in the unit |
 | sku_details | object | Full SKU details (required only if the SKU does not already exist in WMS) |
 
+### SKU Details Structure
+
+If the provided SKU does not already exist in the WMS, the `sku_details` object must be included to automatically create the SKU.
+
+The object must include the following fields (matching the SKU table columns except `id`):
+
+| Field | Type | Description |
+|------|------|-------------|
+| ficha | string | Internal product reference number |
+| sku | string | SKU code |
+| description | string | Product description |
+| uom_primary | string | Unit of measure (`PALLET` or `BUNDLE`) |
+| piece_count | integer | Number of pieces in the unit |
+| length_inches | number | Length in inches |
+| width_inches | number | Width in inches |
+| height_inches | number | Height in inches |
+| weight_lbs | number | Weight in pounds |
+
 ### Example Request (PHP)
 ```php
 $api_url = 'https://digmstudents.westphal.drexel.edu/~ks4264/idm250-cms-project/api/mpls.php';
@@ -94,6 +112,36 @@ $options = [
 $context  = stream_context_create($options);
 $response = file_get_contents($api_url, false, $context);
 $result   = json_decode($response, true);
+```
+
+### Example Request With New SKU Creation (PHP)
+
+If the SKU does not already exist in the WMS, the request must include `sku_details`.
+
+```php
+$mpl_data = [
+    'reference_number' => 'MPL-1002',
+    'trailer_number' => 'TR-446',
+    'expected_arrival' => '2026-03-02',
+    'items' => [
+        [
+            'unit_number' => 'UNIT-2001',
+            'sku' => '1720816-0199',
+            'quantity_shipped' => 75,
+            'sku_details' => [
+                'ficha' => 555,
+                'sku' => '1720816-0199',
+                'description' => 'MAPLE HARDWOOD KD 8FT',
+                'uom_primary' => 'BUNDLE',
+                'piece_count' => 180,
+                'length_inches' => 96,
+                'width_inches' => 40,
+                'height_inches' => 30,
+                'weight_lbs' => 3600
+            ]
+        ]
+    ]
+];
 ```
 
 ### Response (201 Created)
