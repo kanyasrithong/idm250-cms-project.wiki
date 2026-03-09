@@ -12,7 +12,32 @@ All requests require an API key passed in the request header.
 
 | Header     | Required | Description              |
 |------------|----------|--------------------------|
-| X-API-KEY  | Yes      | API key for authentication |
+| X-API-KEY  | Yes      | API key for authentication. Value: `mkmwms` |
+
+Requests without a valid API key will return a 401 Unauthorized response.
+
+---
+
+## Response Format
+
+All successful responses follow this format:
+
+```json
+{
+  "success": true,
+  "message": "...",
+  "mpl_id": number
+}
+```
+
+Errors follow this format:
+
+```json
+{
+  "error": "Error message",
+  "details": "Additional details"
+}
+```
 
 ---
 
@@ -33,10 +58,12 @@ Creates a new MPL record in the system.
 
 Each object inside `items` must contain:
 
-| Field        | Type   | Description |
-|-------------|--------|------------|
-| sku         | string | SKU code |
-| sku_details | object | Full SKU details (required only if SKU does not already exist in WMS) |
+| Field | Type | Description |
+|------|------|------|
+| unit_number | string | Unique unit identifier |
+| sku | string | SKU code |
+| quantity_shipped | integer | Quantity contained in the unit |
+| sku_details | object | Full SKU details (required only if the SKU does not already exist in WMS) |
 
 ### Example Request (PHP)
 ```php
@@ -48,7 +75,9 @@ $mpl_data = [
     'expected_arrival' => '2026-03-01',
     'items' => [
         [
-            'sku' => '1720813-0132'
+            'unit_number' => 'UNIT-1001',
+            'sku' => '1720813-0132',
+            'quantity_shipped' => 50
         ]
     ]
 ];
@@ -56,7 +85,7 @@ $mpl_data = [
 $options = [
     'http' => [
         'method' => 'POST',
-        'header' => "X-API-KEY: your-api-key\r\n" .
+        'header' => "X-API-KEY: mkmwms\r\n" .
                     "Content-Type: application/json\r\n",
         'content' => json_encode($mpl_data)
     ]
@@ -88,7 +117,7 @@ $result   = json_decode($response, true);
 ```json
 {
   "error": "Bad Request",
-  "details": "Missing SKUs in WMS: [sku codes]. Provide full SKU details to auto-create."
+  "details": "Missing SKUs in WMS: SKU1, SKU2. Provide full SKU details to auto-create."
 }
 ```
 
